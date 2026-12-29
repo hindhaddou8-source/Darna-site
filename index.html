@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DARNA — Les saveurs du Maroc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BANDEAU MODE ÉDITION (Visible uniquement quand l'éditeur visuel est actif) -->
+  <div id="editor-topbar" class="hidden sticky top-0 z-50 bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+      <span class="text-xs sm:text-sm font-semibold truncate">Mode Éditeur Visuel</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="saveDraftAndPreview()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">👁 Prévisualiser</button>
+      <button onclick="publishSite()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">🚀 Publier</button>
+      <button onclick="exitVisualEditor()" class="px-2 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-xs">✕</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION PRINCIPALE -->
+  <header class="sticky top-0 z-40 bg-[#FBF7F0]/95 backdrop-blur border-b border-[#C9A24B]/30">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <button onclick="navigate('home')" class="flex items-center gap-2 text-left">
+        <div class="w-9 h-9 rounded-full bg-[var(--secondary)] text-[var(--gold)] flex items-center justify-center font-heading font-bold text-lg border border-[var(--gold)]">D</div>
+        <div class="leading-tight">
+          <div id="nav-logo" data-editable="site.brandName" class="font-heading font-bold text-lg tracking-wide text-[var(--secondary)]">DARNA</div>
+          <div id="nav-slogan" data-editable="site.slogan" class="text-[10px] uppercase tracking-widest text-[var(--primary)]">Les saveurs du Maroc</div>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <button onclick="navigate('home')" class="hover:text-[var(--primary)] transition">Accueil</button>
+        <button onclick="navigate('menu')" class="hover:text-[var(--primary)] transition">Notre Menu</button>
+        <button onclick="navigate('cart')" class="hover:text-[var(--primary)] transition flex items-center gap-1.5">
+          Panier <span id="cart-badge-desktop" class="px-2 py-0.5 text-xs rounded-full bg-[var(--primary)] text-white">0</span>
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('cart')" class="md:hidden relative px-3 py-1.5 rounded-full bg-[var(--primary)] text-white text-xs font-semibold flex items-center gap-1">
+          🛒 <span id="cart-badge-mobile">0</span>
+        </button>
+        <button onclick="openAdminGate()" title="Espace Administrateur" class="p-2 rounded-full border border-[#C9A24B]/40 hover:bg-[#C9A24B]/10 text-sm">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="app" class="flex-1"></main>
+
+  <!-- BARRE DE NAVIGATION MOBILE (Bas de l'écran) -->
+  <nav class="md:hidden sticky bottom-0 z-30 bg-[#FBF7F0]/95 backdrop-blur border-t border-[#C9A24B]/30 flex justify-around py-2 text-xs font-medium">
+    <button onclick="navigate('home')" class="flex flex-col items-center gap-0.5 text-[var(--text)]"><span>🏠</span><span>Accueil</span></button>
+    <button onclick="navigate('menu')" class="flex flex-col items-center gap-0.5 text-[var(--text)]"><span>🍽️</span><span>Menu</span></button>
+    <button onclick="navigate('cart')" class="flex flex-col items-center gap-0.5 text-[var(--text)]"><span>🛒</span><span>Panier</span></button>
+    <button onclick="openAdminGate()" class="flex flex-col items-center gap-0.5 text-[var(--text)]"><span>⚙️</span><span>Admin</span></button>
+  </nav>
+
+  <!-- PIED DE PAGE -->
+  <footer class="bg-[var(--secondary)] text-[#FBF7F0] py-8 px-4 text-center text-xs space-y-2">
+    <div class="font-heading text-xl text-[var(--gold)]">DARNA</div>
+    <p class="opacity-85">Les saveurs du Maroc • Plats préparés à domicile</p>
+    <p class="opacity-75">Livraison ou retrait sur place • Paiements : espèces ou carte bancaire avec Wero</p>
+  </footer>
+
+  <!-- PANNEAU D'ÉDITION VISUELLE (Bottom Sheet mobile type Canva) -->
+  <div id="visual-inspector" class="hidden fixed inset-x-0 bottom-0 z-50 bg-white border-t border-slate-200 rounded-t-2xl p-4 bottom-sheet max-h-[60vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-3">
+      <span id="inspector-title" class="text-sm font-bold text-slate-800">Modifier l'élément</span>
+      <button onclick="closeInspector()" class="text-slate-500 hover:text-slate-800 text-lg leading-none">✕</button>
+    </div>
+    <div id="inspector-body" class="space-y-3 text-sm"></div>
+  </div>
+
+  <!-- MODALE MOT DE PASSE ADMIN -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-4">
+      <h3 class="font-heading text-xl font-bold text-[var(--secondary)]">Espace Administrateur</h3>
+      <p class="text-xs text-slate-600">Entrez votre mot de passe pour accéder à l'éditeur visuel, au menu et aux commandes.</p>
+      <input id="admin-password-input" type="password" placeholder="Mot de passe" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+      <p id="admin-error" class="hidden text-xs text-rose-600">Mot de passe incorrect.</p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeAdminGate()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Annuler</button>
+        <button onclick="submitAdminPassword()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-white">Connexion</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- MODALE ÉDITION PLAT (Mobile-friendly) -->
+  <div id="dish-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl p-5 w-full max-w-lg shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="dish-modal-title" class="font-heading text-lg font-bold text-[var(--secondary)]">Modifier un plat</h3>
+        <button onclick="closeDishModal()" class="text-slate-500 hover:text-slate-800 text-lg leading-none">✕</button>
+      </div>
+      <input type="hidden" id="dish-edit-idx" />
+      <div class="space-y-2 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Nom du plat</label>
+          <input id="dish-name" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold mb-1">Prix (€)</label>
+            <input id="dish-price" type="number" step="0.10" min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Catégorie</label>
+            <input id="dish-category" list="darna-categories-list" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <datalist id="darna-categories-list"></datalist>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Description</label>
+          <textarea id="dish-desc" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Photo (URL ou import)</label>
+          <input id="dish-image" type="text" placeholder="https://... ou data:image/..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mb-1.5" />
+          <input type="file" accept="image/*" onchange="uploadDishModalPhoto(event)" class="w-full text-xs" />
+        </div>
+        <label class="flex items-center gap-2 pt-1">
+          <input id="dish-available" type="checkbox" checked class="rounded" />
+          <span>Disponible à la commande</span>
+        </label>
+      </div>
+      <div class="flex gap-2 justify-end pt-2">
+        <button onclick="closeDishModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Annuler</button>
+        <button onclick="saveDishModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-white">Enregistrer le plat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-[var(--secondary)] text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <input id="json-import-input" type="file" accept="application/json,.json" class="hidden" onchange="handleImportJsonFile(event)" />
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

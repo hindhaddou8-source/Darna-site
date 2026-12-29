@@ -1,0 +1,60 @@
+:root {
+  --primary: #C05A2B;
+  --secondary: #1B4D3E;
+  --gold: #C9A24B;
+  --bg: #FBF7F0;
+  --text: #2D2016;
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Motif zellige subtil */
+.zellige-bg {
+  background-image: radial-gradient(var(--gold) 0.75px, transparent 0.75px), radial-gradient(var(--primary) 0.75px, var(--bg) 0.75px);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+/* Arche marocaine */
+.moroccan-arch {
+  border-top-left-radius: 999px;
+  border-top-right-radius: 999px;
+}
+
+/* Mode Éditeur Visuel */
+.edit-mode [data-editable] {
+  outline: 2px dashed rgba(201, 162, 75, 0.75);
+  outline-offset: 2px;
+  cursor: pointer;
+  transition: outline-color 0.2s, background-color 0.2s;
+}
+.edit-mode [data-editable]:hover {
+  outline: 2px solid var(--primary);
+  background-color: rgba(192, 90, 43, 0.06);
+}
+.edit-mode .selected-el {
+  outline: 2px solid #2563EB !important;
+  outline-offset: 3px;
+}
+
+/* Barre d'outils flottante mobile */
+.bottom-sheet {
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+}
+
+/* Scrollbar discrète */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
